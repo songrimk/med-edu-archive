@@ -219,7 +219,7 @@ export default function ProjectsTab({
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
             <CalendarClock className="h-4 w-4 text-rose-600" />
-            45일 이내 논문·학회 일정
+            45일 이내 주요 일정
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
             {analysis.upcomingSchedulesCount}

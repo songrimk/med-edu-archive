@@ -102,7 +102,7 @@ export default function SchedulesTab({
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800"
           >
             <Plus className="h-4 w-4" />
-            새 논문·학회 일정 추가
+            새 일정 추가 (과제·논문·학회)
           </button>
         )}
       </div>
@@ -115,7 +115,7 @@ export default function SchedulesTab({
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <Calendar className="mb-3 h-10 w-10 text-slate-300" />
           <p className="text-sm font-medium text-slate-700">
-            등록된 논문 투고 또는 학술대회 일정이 없습니다.
+            등록된 연구과제 신청, 논문 투고 또는 학술대회 일정이 없습니다.
           </p>
         </div>
       ) : (

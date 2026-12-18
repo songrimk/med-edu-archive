@@ -92,7 +92,7 @@ export default function Header({
     },
     {
       id: 'schedules',
-      label: '논문·학회 일정',
+      label: '과제·논문·학회',
       count: schedulesCount,
       icon: CalendarDays,
       activeIconColor: 'text-rose-600',

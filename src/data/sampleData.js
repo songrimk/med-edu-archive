@@ -152,9 +152,20 @@ export const INITIAL_PROJECTS = [
   },
 ]
 
-export const SCHEDULE_TYPES = ['논문 투고', '학술대회', 'IRB·기타']
+export const SCHEDULE_TYPES = ['연구과제 신청', '논문 투고', '학술대회', 'IRB·기타']
 
 export const INITIAL_SCHEDULES = [
+  {
+    id: 'sch-0',
+    title: '한국연구재단(NRF) 기본연구 신규과제 신청 마감',
+    type: '연구과제 신청',
+    date: '2027-01-30',
+    location: '범부처통합연구지원시스템(IRIS)',
+    projectTitle: 'CBME 기반 핵심 임상술기 EPA 평가 루브릭 타당화',
+    linkUrl: 'https://www.iris.go.kr/',
+    notes: '연구계획서(15p 이내), 산학협력단 사전 검토 및 기관 승인 마감일(마감 3일 전) 엄수',
+    isPublic: true,
+  },
   {
     id: 'sch-1',
     title: '한국의학교육학회(KAME) 춘계학술대회 초록 접수 마감',

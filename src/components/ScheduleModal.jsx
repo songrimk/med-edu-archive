@@ -71,7 +71,7 @@ export default function ScheduleModal({
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2 id="schedule-modal-title" className="text-lg font-bold text-slate-900">
-            {editingItem ? '논문·학술대회 일정 수정' : '새 논문·학술대회 일정 추가'}
+            {editingItem ? '연구·학회 일정 수정' : '새 연구과제·논문·학회 일정 추가'}
           </h2>
           <button
             type="button"
@@ -94,7 +94,7 @@ export default function ScheduleModal({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: 한국의학교육학회(KAME) 춘계학술대회 초록 마감"
+              placeholder="예: 한국연구재단 기본연구 신청 마감 / KAME 초록 마감"
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
             />
           </div>
@@ -136,7 +136,7 @@ export default function ScheduleModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="sch-location" className="mb-1.5 block text-sm font-medium text-slate-700">
-                장소 / 투고처
+                지원기관 / 장소 / 투고처
               </label>
               <input
                 id="sch-location"
