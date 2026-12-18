@@ -121,7 +121,8 @@ export default function Header({
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0F172A]/95 text-white backdrop-blur-md">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3.5 py-4">
+          {/* 1행: 사이트 제목 + 우측 로그인 버튼 */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-teal-400 ring-1 ring-slate-700 shadow-sm">
@@ -137,50 +138,47 @@ export default function Header({
               </div>
             </div>
 
-            <div className="lg:hidden">{renderAuthButton()}</div>
+            <div>{renderAuthButton()}</div>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <nav
-              aria-label="주요 메뉴"
-              className="flex w-full flex-wrap gap-1 rounded-xl bg-slate-800/90 p-1 ring-1 ring-slate-700/80 lg:w-auto lg:flex-nowrap"
-            >
-              {tabs.map((tab) => {
-                const Icon = tab.icon
-                const isActive = activeTab === tab.id
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => onTabChange(tab.id)}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap transition-all sm:text-sm lg:flex-initial ${
+          {/* 2행: 제목 하단 주요 메뉴 */}
+          <nav
+            aria-label="주요 메뉴"
+            className="flex w-full flex-wrap gap-1 rounded-xl bg-slate-800/90 p-1 ring-1 ring-slate-700/80 sm:w-fit"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onTabChange(tab.id)}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-all sm:flex-initial sm:text-sm ${
+                    isActive
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 ${
+                      isActive ? tab.activeIconColor : tab.inactiveIconColor
+                    }`}
+                  />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] ${
                       isActive
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-teal-50 text-teal-800'
+                        : 'bg-slate-700 text-slate-200'
                     }`}
                   >
-                    <Icon
-                      className={`h-4 w-4 ${
-                        isActive ? tab.activeIconColor : tab.inactiveIconColor
-                      }`}
-                    />
-                    <span>{tab.label}</span>
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[11px] ${
-                        isActive
-                          ? 'bg-teal-50 text-teal-800'
-                          : 'bg-slate-700 text-slate-200'
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  </button>
-                )
-              })}
-            </nav>
-
-            <div className="hidden lg:block">{renderAuthButton()}</div>
-          </div>
+                    {tab.count}
+                  </span>
+                </button>
+              )
+            })}
+          </nav>
         </div>
       </div>
     </header>
