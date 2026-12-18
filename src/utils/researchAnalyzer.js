@@ -153,3 +153,119 @@ export function analyzeResearchPortfolio(projects, researchItems, schedules) {
     suggestions,
   }
 }
+
+/**
+ * Gemini API를 호출해 축적된 연구 프로젝트, 미팅 기록, 연구 자료, 일정을 심층 분석합니다.
+ */
+export async function analyzePortfolioWithGemini(
+  apiKey,
+  projects,
+  researchItems,
+  schedules,
+) {
+  const cleanKey = (apiKey || '').trim()
+  if (!cleanKey) {
+    throw new Error('Gemini API 키를 먼저 입력해 주세요.')
+  }
+
+  const contextPayload = {
+    projects: (projects || []).map((p) => ({
+      id: p.id,
+      title: p.title,
+      stage: p.stage,
+      progress: p.progress,
+      targetJournal: p.targetJournal,
+      pendingTasks: (p.tasks || []).filter((t) => !t.done).map((t) => t.text),
+      completedTasksCount: (p.tasks || []).filter((t) => t.done).length,
+      meetings: (p.meetings || []).map((m) => ({
+        date: m.date,
+        attendees: m.attendees,
+        notes: m.notes,
+      })),
+    })),
+    researchMaterials: (researchItems || []).map((r) => ({
+      title: r.title,
+      summary: r.summary,
+      tags: r.tags,
+    })),
+    schedules: (schedules || []).map((s) => ({
+      title: s.title,
+      type: s.type,
+      date: s.date,
+      projectTitle: s.projectTitle,
+      notes: s.notes,
+    })),
+  }
+
+  const prompt = `당신은 의학교육학 교수의 연구 포트폴리오를 돕는 전문 연구 코디네이터 AI입니다.
+아래 JSON 데이터(진행 중인 연구 주제, 해야 할 업무, 미팅 기록, 축적된 연구 자료, 논문 투고 및 학술대회 일정)를 종합적으로 분석하여 한국어로 JSON만 응답하세요.
+
+[연구 포트폴리오 데이터]
+${JSON.stringify(contextPayload, null, 2)}
+
+[응답 JSON 형식]
+{
+  "executiveSummary": "전체 연구 포트폴리오의 진행 상황과 핵심 흐름을 2~3문장으로 요약",
+  "keyInsights": [
+    "축적된 연구 자료와 미팅 기록을 연결했을 때 발견되는 시사점 1",
+    "시사점 2"
+  ],
+  "risksAndGaps": [
+    "다가오는 투고/학회 일정 대비 주의할 점이나 부족한 연구 자료/업무 공백 1"
+  ],
+  "suggestedTasks": [
+    {
+      "projectId": "위 projects 데이터에 있는 실제 id 값",
+      "projectTitle": "해당 연구 주제명",
+      "taskText": "구체적으로 실행 가능한 후속 연구 업무 1문장",
+      "reason": "미팅 기록/연구자료/일정 중 어떤 근거로 도출했는지 설명",
+      "priority": "높음 또는 보통"
+    }
+  ]
+}
+suggestedTasks는 최대 5개까지, 기존 pendingTasks와 중복되지 않는 실질적인 후속 업무로 작성하세요.`
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: 0.3,
+      },
+    }),
+  })
+
+  if (!response.ok) {
+    const errBody = await response.json().catch(() => ({}))
+    const rawMsg = errBody?.error?.message || ''
+    if (response.status === 400 || response.status === 403) {
+      throw new Error(
+        'Gemini API 키가 올바르지 않거나 권한이 없습니다. Google AI Studio에서 키를 다시 확인해 주세요.',
+      )
+    }
+    if (response.status === 429) {
+      throw new Error(
+        'API 무료 사용량 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.',
+      )
+    }
+    throw new Error(
+      `AI 분석 요청 중 오류가 발생했습니다. (${rawMsg || response.status})`,
+    )
+  }
+
+  const data = await response.json()
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text
+  if (!rawText) {
+    throw new Error('AI로부터 분석 결과를 받지 못했습니다. 다시 시도해 주세요.')
+  }
+
+  try {
+    return JSON.parse(rawText)
+  } catch {
+    throw new Error('AI 응답 형식을 해석하는 중 문제가 발생했습니다. 다시 시도해 주세요.')
+  }
+}
