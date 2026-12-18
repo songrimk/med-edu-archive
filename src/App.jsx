@@ -22,10 +22,12 @@ import {
 } from './firebase'
 import Header from './components/Header'
 import ProjectsTab from './components/ProjectsTab'
+import CenterWorksTab from './components/CenterWorksTab'
 import ResearchTab from './components/ResearchTab'
 import SchedulesTab from './components/SchedulesTab'
 import IdeasTab from './components/IdeasTab'
 import {
+  INITIAL_CENTER_WORKS,
   INITIAL_IDEA_ITEMS,
   INITIAL_PROJECTS,
   INITIAL_RESEARCH_ITEMS,
@@ -175,7 +177,8 @@ export default function App() {
         }
       }
 
-      seedCollection('projects', projects, INITIAL_PROJECTS)
+      seedCollection('projects', researchProjects, INITIAL_PROJECTS)
+      seedCollection('projects', centerWorks, INITIAL_CENTER_WORKS)
       seedCollection('archives', researchItems, INITIAL_RESEARCH_ITEMS)
       seedCollection('schedules', schedules, INITIAL_SCHEDULES)
       seedCollection('ideas', ideaItems, INITIAL_IDEA_ITEMS)
@@ -232,10 +235,14 @@ export default function App() {
   const scheduleCrud = createCrudHandlers('schedules')
   const ideaCrud = createCrudHandlers('ideas')
 
+  const researchProjects = projects.filter((p) => p.docType !== 'center_work')
+  const centerWorks = projects.filter((p) => p.docType === 'center_work')
+
   const showSeedBanner =
     isAdmin &&
     !dataLoading &&
-    (projects.length === 0 ||
+    (researchProjects.length === 0 ||
+      centerWorks.length === 0 ||
       researchItems.length === 0 ||
       schedules.length === 0 ||
       ideaItems.length === 0)
@@ -245,7 +252,8 @@ export default function App() {
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        projectsCount={projects.length}
+        projectsCount={researchProjects.length}
+        centerWorksCount={centerWorks.length}
         researchCount={researchItems.length}
         schedulesCount={schedules.length}
         ideasCount={ideaItems.length}
@@ -311,9 +319,20 @@ export default function App() {
 
         {activeTab === 'projects' && (
           <ProjectsTab
-            projects={projects}
+            projects={researchProjects}
             researchItems={researchItems}
             schedules={schedules}
+            isAdmin={isAdmin}
+            loading={dataLoading}
+            onAdd={projectCrud.add}
+            onUpdate={projectCrud.update}
+            onDelete={projectCrud.remove}
+          />
+        )}
+
+        {activeTab === 'center' && (
+          <CenterWorksTab
+            works={centerWorks}
             isAdmin={isAdmin}
             loading={dataLoading}
             onAdd={projectCrud.add}

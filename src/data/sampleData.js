@@ -200,3 +200,78 @@ export const INITIAL_SCHEDULES = [
     isPublic: true,
   },
 ]
+
+export const CENTER_WORK_AREAS = [
+  '교수개발(FD)',
+  '교육과정·평가',
+  '임상실습·CPX/OSCE',
+  '학생지원·멘토링',
+  '인증평가·위원회',
+  '기타 행정',
+]
+
+export const CENTER_WORK_STATUSES = ['진행 전', '진행 중', '완료']
+
+export const INITIAL_CENTER_WORKS = [
+  {
+    id: 'cw-1',
+    docType: 'center_work',
+    title: '2027-1학기 신임교수 교수법 워크숍(FD) 기획 및 운영',
+    area: '교수개발(FD)',
+    status: '진행 중',
+    progress: 60,
+    dueDate: '2027-02-10',
+    collaborators: '의학교육센터 팀, 교무부',
+    summary:
+      '신임 임상·기초 교원을 대상으로 학생 참여형 수업(TBL/PBL) 및 피드백 기법 워크숍을 운영합니다.',
+    isPublic: false,
+    tasks: [
+      { id: 'cwt-1', text: '외부 특강 연자 섭외 및 일정 확정', done: true },
+      { id: 'cwt-2', text: '워크숍 실습 자료집 및 만족도 설문지 제작', done: false },
+      { id: 'cwt-3', text: '교원 대상 참가 안내 공문 발송', done: false },
+    ],
+    meetings: [
+      {
+        id: 'cwm-1',
+        date: '2026-12-16',
+        attendees: '센터장, 김송림 교수, 행정담당자',
+        notes: '오전 이론 + 오후 소그룹 피드백 시뮬레이션으로 3시간 구성 확정.',
+      },
+    ],
+  },
+  {
+    id: 'cw-2',
+    docType: 'center_work',
+    title: '본과 3·4학년 임상수행평가(CPX) 채점표 개정 및 SP 교육',
+    area: '임상실습·CPX/OSCE',
+    status: '진행 중',
+    progress: 45,
+    dueDate: '2027-01-25',
+    collaborators: '임상술기센터, 각 임상과 책임교수',
+    summary:
+      '국시 출제 경향 반영을 위해 주요 증례 12개 스테이션의 환자-의사관계(PPI) 체크리스트를 보완합니다.',
+    isPublic: false,
+    tasks: [
+      { id: 'cwt-4', text: '기존 채점표 문항별 변별도 분석 자료 공유', done: true },
+      { id: 'cwt-5', text: '표준화 환자(SP) 오리엔테이션 일정 공지', done: false },
+    ],
+    meetings: [],
+  },
+  {
+    id: 'cw-3',
+    docType: 'center_work',
+    title: '의학교육 평가인증 자체평가보고서 교육성과 지표 취합',
+    area: '인증평가·위원회',
+    status: '진행 전',
+    progress: 15,
+    dueDate: '2027-03-15',
+    collaborators: '평가인증 TFT, 학생부',
+    summary:
+      '졸업역량 달성도, 학습환경 설문 결과 등 최근 3개년 정량·정성 지표를 정리합니다.',
+    isPublic: false,
+    tasks: [
+      { id: 'cwt-6', text: '부서별 기초 통계 자료 요청 양식 배포', done: false },
+    ],
+    meetings: [],
+  },
+]

@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Building2,
   CalendarDays,
   FileText,
   FolderKanban,
@@ -13,6 +14,7 @@ export default function Header({
   activeTab,
   onTabChange,
   projectsCount,
+  centerWorksCount,
   researchCount,
   schedulesCount,
   ideasCount,
@@ -81,6 +83,14 @@ export default function Header({
       icon: FolderKanban,
       activeIconColor: 'text-teal-700',
       inactiveIconColor: 'text-teal-400',
+    },
+    {
+      id: 'center',
+      label: '센터 실무',
+      count: centerWorksCount,
+      icon: Building2,
+      activeIconColor: 'text-indigo-700',
+      inactiveIconColor: 'text-indigo-300',
     },
     {
       id: 'research',
