@@ -74,3 +74,118 @@ export const IDEA_CATEGORIES = [
   '블로그·뉴스레터',
   '기타',
 ]
+
+export const RESEARCH_STAGES = [
+  '기획·IRB',
+  '자료수집',
+  '데이터 분석',
+  '논문 작성',
+  '투고·심사',
+  '게재 완료',
+]
+
+export const INITIAL_PROJECTS = [
+  {
+    id: 'proj-1',
+    title: 'CPX 구조화 피드백과 임상수행 자기효능감 종단 연구',
+    stage: '논문 작성',
+    progress: 72,
+    targetJournal: 'Korean Journal of Medical Education (KJME)',
+    summary:
+      '임상실습 4학년 학생 대상 구조화 피드백 개입 효과를 사전-사후-추적 검사로 비교하고, KJME 원저 투고를 준비 중입니다.',
+    keywords: ['CPX', '피드백', '임상실습'],
+    isPublic: true,
+    tasks: [
+      { id: 't-1', text: 'SPSS 반복측정 분산분석 결과표 영문 정리', done: true },
+      { id: 't-2', text: '고찰(Discussion) 섹션 선행문헌 5편 추가 인용', done: false },
+      { id: 't-3', text: '영문 교정 의뢰 및 공동저자 최종 회람', done: false },
+    ],
+    meetings: [
+      {
+        id: 'm-1',
+        date: '2026-12-12',
+        attendees: '김송림 교수, 내과학교실 박OO 교수, 연구원 이OO',
+        notes:
+          '통계 분석 결과 재평가 점수의 유의한 상승(p<0.01) 확인. 투고 전 고찰 부분에 자기조절학습 이론 연결 필요. 다음 주까지 초록 및 영문 교정 견적 확인하기로 함.',
+      },
+    ],
+  },
+  {
+    id: 'proj-2',
+    title: '생성형 AI 가상환자 기반 임상추론 훈련 효과 파일럿',
+    stage: '자료수집',
+    progress: 40,
+    targetJournal: 'Medical Teacher',
+    summary:
+      '본과 3학년 내과계 실습 학생 45명을 대상으로 AI 가상환자 시뮬레이션 로그와 진단 정확도를 수집 중입니다.',
+    keywords: ['AI교육', '임상추론', '시뮬레이션'],
+    isPublic: false,
+    tasks: [
+      { id: 't-4', text: 'IRB 변경승인(추가 설문 문항) 서류 제출', done: true },
+      { id: 't-5', text: '2차 실습 조 학생 대상 만족도 설문 링크 발송', done: false },
+    ],
+    meetings: [
+      {
+        id: 'm-2',
+        date: '2026-12-15',
+        attendees: '김송림 교수, 교육공학 자문 최OO 교수',
+        notes:
+          '학생들이 가상환자와의 대화에서 감별진단 질문 수가 초반보다 증가함. 설문 응답률 제고를 위해 실습 종료 직후 5분 QR 설문 시간 배정하기로 결정. 파일럿 종료 후 통계 검정 설계 필요.',
+      },
+    ],
+  },
+  {
+    id: 'proj-3',
+    title: 'CBME 기반 핵심 임상술기 EPA 평가 루브릭 타당화',
+    stage: '기획·IRB',
+    progress: 25,
+    targetJournal: 'BMC Medical Education',
+    summary:
+      '델파이(Delphi) 조사를 통해 12개 핵심 EPA 항목의 내용타당도를 검증하기 위한 연구 프로토콜을 수립하고 있습니다.',
+    keywords: ['CBME', 'EPA', '교육과정'],
+    isPublic: true,
+    tasks: [
+      { id: 't-6', text: '전문가 패널 15인 섭외 명단 확정', done: false },
+      { id: 't-7', text: 'IRB 신규 심의 신청서 초안 작성', done: false },
+    ],
+    meetings: [],
+  },
+]
+
+export const SCHEDULE_TYPES = ['논문 투고', '학술대회', 'IRB·기타']
+
+export const INITIAL_SCHEDULES = [
+  {
+    id: 'sch-1',
+    title: '한국의학교육학회(KAME) 춘계학술대회 초록 접수 마감',
+    type: '학술대회',
+    date: '2027-01-20',
+    location: '서울 (대한의사협회 / 온라인 접수)',
+    projectTitle: '생성형 AI 가상환자 기반 임상추론 훈련 효과 파일럿',
+    linkUrl: 'https://www.kame.or.kr/',
+    notes: '파일럿 중간 결과 기반 구연 발표 초록 제출 목표',
+    isPublic: true,
+  },
+  {
+    id: 'sch-2',
+    title: 'KJME 원저 투고 목표일 (CPX 구조화 피드백 연구)',
+    type: '논문 투고',
+    date: '2027-01-10',
+    location: '온라인 투고 시스템',
+    projectTitle: 'CPX 구조화 피드백과 임상수행 자기효능감 종단 연구',
+    linkUrl: 'https://www.kjme.kr/',
+    notes: '영문 교정 및 저자 기여도 확인서(CRediT) 준비 필수',
+    isPublic: true,
+  },
+  {
+    id: 'sch-3',
+    title: 'AMEE 2027 국제의학교육학술대회 초록 제출 마감',
+    type: '학술대회',
+    date: '2027-02-15',
+    location: '유럽 (국제학술대회)',
+    projectTitle: 'CBME 기반 핵심 임상술기 EPA 평가 루브릭 타당화',
+    linkUrl: 'https://amee.org/',
+    notes: 'Short Communication 또는 E-Poster 세션 지원 검토',
+    isPublic: true,
+  },
+]

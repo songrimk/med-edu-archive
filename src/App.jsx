@@ -21,9 +21,16 @@ import {
   googleProvider,
 } from './firebase'
 import Header from './components/Header'
+import ProjectsTab from './components/ProjectsTab'
 import ResearchTab from './components/ResearchTab'
+import SchedulesTab from './components/SchedulesTab'
 import IdeasTab from './components/IdeasTab'
-import { INITIAL_IDEA_ITEMS, INITIAL_RESEARCH_ITEMS } from './data/sampleData'
+import {
+  INITIAL_IDEA_ITEMS,
+  INITIAL_PROJECTS,
+  INITIAL_RESEARCH_ITEMS,
+  INITIAL_SCHEDULES,
+} from './data/sampleData'
 
 function sortByNewest(items) {
   return [...items].sort((a, b) => {
@@ -34,11 +41,13 @@ function sortByNewest(items) {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('research')
+  const [activeTab, setActiveTab] = useState('projects')
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
 
+  const [projects, setProjects] = useState([])
   const [researchItems, setResearchItems] = useState([])
+  const [schedules, setSchedules] = useState([])
   const [ideaItems, setIdeaItems] = useState([])
   const [dataLoading, setDataLoading] = useState(true)
 
@@ -61,18 +70,26 @@ export default function App() {
     if (authLoading) return
 
     setDataLoading(true)
-    const archivesRef = collection(db, 'archives')
-    const ideasRef = collection(db, 'ideas')
+    const makeQuery = (colName) => {
+      const ref = collection(db, colName)
+      return isAdmin ? ref : query(ref, where('isPublic', '==', true))
+    }
 
-    const archivesQuery = isAdmin
-      ? archivesRef
-      : query(archivesRef, where('isPublic', '==', true))
-    const ideasQuery = isAdmin
-      ? ideasRef
-      : query(ideasRef, where('isPublic', '==', true))
+    const unsubProjects = onSnapshot(
+      makeQuery('projects'),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+        setProjects(sortByNewest(list))
+        setDataLoading(false)
+      },
+      (error) => {
+        setErrorMessage(getFirebaseErrorMessage(error))
+        setDataLoading(false)
+      },
+    )
 
     const unsubArchives = onSnapshot(
-      archivesQuery,
+      makeQuery('archives'),
       (snapshot) => {
         const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
         setResearchItems(sortByNewest(list))
@@ -84,8 +101,21 @@ export default function App() {
       },
     )
 
+    const unsubSchedules = onSnapshot(
+      makeQuery('schedules'),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+        setSchedules(list)
+        setDataLoading(false)
+      },
+      (error) => {
+        setErrorMessage(getFirebaseErrorMessage(error))
+        setDataLoading(false)
+      },
+    )
+
     const unsubIdeas = onSnapshot(
-      ideasQuery,
+      makeQuery('ideas'),
       (snapshot) => {
         const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
         setIdeaItems(sortByNewest(list))
@@ -98,7 +128,9 @@ export default function App() {
     )
 
     return () => {
+      unsubProjects()
       unsubArchives()
+      unsubSchedules()
       unsubIdeas()
     }
   }, [authLoading, isAdmin])
@@ -129,29 +161,24 @@ export default function App() {
       const batch = writeBatch(db)
       const now = Date.now()
 
-      if (researchItems.length === 0) {
-        INITIAL_RESEARCH_ITEMS.forEach((item, index) => {
-          const docRef = doc(collection(db, 'archives'))
-          const { id, ...rest } = item
-          batch.set(docRef, {
-            ...rest,
-            createdAtMs: now - index * 1000,
-            updatedAt: serverTimestamp(),
+      const seedCollection = (colName, currentList, initialList) => {
+        if (currentList.length === 0) {
+          initialList.forEach((item, index) => {
+            const docRef = doc(collection(db, colName))
+            const { id, ...rest } = item
+            batch.set(docRef, {
+              ...rest,
+              createdAtMs: now - index * 1000,
+              updatedAt: serverTimestamp(),
+            })
           })
-        })
+        }
       }
 
-      if (ideaItems.length === 0) {
-        INITIAL_IDEA_ITEMS.forEach((item, index) => {
-          const docRef = doc(collection(db, 'ideas'))
-          const { id, ...rest } = item
-          batch.set(docRef, {
-            ...rest,
-            createdAtMs: now - index * 1000,
-            updatedAt: serverTimestamp(),
-          })
-        })
-      }
+      seedCollection('projects', projects, INITIAL_PROJECTS)
+      seedCollection('archives', researchItems, INITIAL_RESEARCH_ITEMS)
+      seedCollection('schedules', schedules, INITIAL_SCHEDULES)
+      seedCollection('ideas', ideaItems, INITIAL_IDEA_ITEMS)
 
       await batch.commit()
     } catch (error) {
@@ -161,95 +188,66 @@ export default function App() {
     }
   }
 
-  const handleAddResearch = async (newItem) => {
-    if (!isAdmin) return
-    setErrorMessage('')
-    try {
-      const { id, ...rest } = newItem
-      await addDoc(collection(db, 'archives'), {
-        ...rest,
-        createdAtMs: Date.now(),
-        updatedAt: serverTimestamp(),
-      })
-    } catch (error) {
-      setErrorMessage(getFirebaseErrorMessage(error))
-    }
-  }
+  const createCrudHandlers = (colName) => ({
+    add: async (newItem) => {
+      if (!isAdmin) return
+      setErrorMessage('')
+      try {
+        const { id, ...rest } = newItem
+        await addDoc(collection(db, colName), {
+          ...rest,
+          createdAtMs: Date.now(),
+          updatedAt: serverTimestamp(),
+        })
+      } catch (error) {
+        setErrorMessage(getFirebaseErrorMessage(error))
+      }
+    },
+    update: async (updatedItem) => {
+      if (!isAdmin) return
+      setErrorMessage('')
+      try {
+        const { id, ...rest } = updatedItem
+        await updateDoc(doc(db, colName, id), {
+          ...rest,
+          updatedAt: serverTimestamp(),
+        })
+      } catch (error) {
+        setErrorMessage(getFirebaseErrorMessage(error))
+      }
+    },
+    remove: async (id) => {
+      if (!isAdmin) return
+      setErrorMessage('')
+      try {
+        await deleteDoc(doc(db, colName, id))
+      } catch (error) {
+        setErrorMessage(getFirebaseErrorMessage(error))
+      }
+    },
+  })
 
-  const handleUpdateResearch = async (updatedItem) => {
-    if (!isAdmin) return
-    setErrorMessage('')
-    try {
-      const { id, ...rest } = updatedItem
-      await updateDoc(doc(db, 'archives', id), {
-        ...rest,
-        updatedAt: serverTimestamp(),
-      })
-    } catch (error) {
-      setErrorMessage(getFirebaseErrorMessage(error))
-    }
-  }
-
-  const handleDeleteResearch = async (id) => {
-    if (!isAdmin) return
-    setErrorMessage('')
-    try {
-      await deleteDoc(doc(db, 'archives', id))
-    } catch (error) {
-      setErrorMessage(getFirebaseErrorMessage(error))
-    }
-  }
-
-  const handleAddIdea = async (newItem) => {
-    if (!isAdmin) return
-    setErrorMessage('')
-    try {
-      const { id, ...rest } = newItem
-      await addDoc(collection(db, 'ideas'), {
-        ...rest,
-        createdAtMs: Date.now(),
-        updatedAt: serverTimestamp(),
-      })
-    } catch (error) {
-      setErrorMessage(getFirebaseErrorMessage(error))
-    }
-  }
-
-  const handleUpdateIdea = async (updatedItem) => {
-    if (!isAdmin) return
-    setErrorMessage('')
-    try {
-      const { id, ...rest } = updatedItem
-      await updateDoc(doc(db, 'ideas', id), {
-        ...rest,
-        updatedAt: serverTimestamp(),
-      })
-    } catch (error) {
-      setErrorMessage(getFirebaseErrorMessage(error))
-    }
-  }
-
-  const handleDeleteIdea = async (id) => {
-    if (!isAdmin) return
-    setErrorMessage('')
-    try {
-      await deleteDoc(doc(db, 'ideas', id))
-    } catch (error) {
-      setErrorMessage(getFirebaseErrorMessage(error))
-    }
-  }
+  const projectCrud = createCrudHandlers('projects')
+  const researchCrud = createCrudHandlers('archives')
+  const scheduleCrud = createCrudHandlers('schedules')
+  const ideaCrud = createCrudHandlers('ideas')
 
   const showSeedBanner =
     isAdmin &&
     !dataLoading &&
-    (researchItems.length === 0 || ideaItems.length === 0)
+    (projects.length === 0 ||
+      researchItems.length === 0 ||
+      schedules.length === 0 ||
+      ideaItems.length === 0)
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        projectsCount={projects.length}
         researchCount={researchItems.length}
+        schedulesCount={schedules.length}
         ideasCount={ideaItems.length}
         user={user}
         isAdmin={isAdmin}
@@ -259,7 +257,6 @@ export default function App() {
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-8 sm:px-6 lg:px-8">
-        {/* 쉬운 한국어 오류 안내 배너 */}
         {errorMessage && (
           <div className="flex items-start justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800">
             <div className="flex items-start gap-2.5">
@@ -277,7 +274,6 @@ export default function App() {
           </div>
         )}
 
-        {/* 일반 Google 계정 로그인 시 읽기 전용 안내 */}
         {user && !isAdmin && (
           <div className="flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             <Info className="h-4 w-4 shrink-0 text-amber-600" />
@@ -288,17 +284,16 @@ export default function App() {
           </div>
         )}
 
-        {/* 관리자 전용: Firestore 초기 샘플 데이터 넣기 안내 */}
         {showSeedBanner && (
           <div className="flex flex-col gap-3 rounded-2xl border border-teal-200 bg-teal-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <DatabaseZap className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
               <div>
                 <p className="text-sm font-bold text-teal-950">
-                  아직 Firestore 데이터베이스가 비어 있습니다
+                  비어 있는 컬렉션에 샘플 데이터를 채울 수 있습니다
                 </p>
                 <p className="mt-0.5 text-xs text-teal-800">
-                  의학교육학 샘플 연구 자료와 아이디어 초고를 버튼 한 번으로 데이터베이스에 채워 넣을 수 있습니다.
+                  아직 데이터가 없는 연구 프로젝트, 연구 자료, 논문·학회 일정, 아이디어 초고를 한 번에 추가합니다.
                 </p>
               </div>
             </div>
@@ -314,29 +309,56 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'research' ? (
+        {activeTab === 'projects' && (
+          <ProjectsTab
+            projects={projects}
+            researchItems={researchItems}
+            schedules={schedules}
+            isAdmin={isAdmin}
+            loading={dataLoading}
+            onAdd={projectCrud.add}
+            onUpdate={projectCrud.update}
+            onDelete={projectCrud.remove}
+          />
+        )}
+
+        {activeTab === 'research' && (
           <ResearchTab
             items={researchItems}
             isAdmin={isAdmin}
             loading={dataLoading}
-            onAdd={handleAddResearch}
-            onUpdate={handleUpdateResearch}
-            onDelete={handleDeleteResearch}
+            onAdd={researchCrud.add}
+            onUpdate={researchCrud.update}
+            onDelete={researchCrud.remove}
           />
-        ) : (
+        )}
+
+        {activeTab === 'schedules' && (
+          <SchedulesTab
+            schedules={schedules}
+            projects={projects}
+            isAdmin={isAdmin}
+            loading={dataLoading}
+            onAdd={scheduleCrud.add}
+            onUpdate={scheduleCrud.update}
+            onDelete={scheduleCrud.remove}
+          />
+        )}
+
+        {activeTab === 'ideas' && (
           <IdeasTab
             items={ideaItems}
             isAdmin={isAdmin}
             loading={dataLoading}
-            onAdd={handleAddIdea}
-            onUpdate={handleUpdateIdea}
-            onDelete={handleDeleteIdea}
+            onAdd={ideaCrud.add}
+            onUpdate={ideaCrud.update}
+            onDelete={ideaCrud.remove}
           />
         )}
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-        의학교육 연구 아카이브 · Firebase 실시간 데이터베이스 연동됨
+        의학교육 연구 아카이브 · 통합 연구 관리 및 실시간 데이터베이스 연동됨
       </footer>
     </div>
   )

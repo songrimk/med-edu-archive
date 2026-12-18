@@ -1,9 +1,20 @@
-import { BookOpen, FileText, Lightbulb, LogIn, LogOut, ShieldCheck } from 'lucide-react'
+import {
+  BookOpen,
+  CalendarDays,
+  FileText,
+  FolderKanban,
+  Lightbulb,
+  LogIn,
+  LogOut,
+  ShieldCheck,
+} from 'lucide-react'
 
 export default function Header({
   activeTab,
   onTabChange,
+  projectsCount,
   researchCount,
+  schedulesCount,
   ideasCount,
   user,
   isAdmin,
@@ -23,9 +34,9 @@ export default function Header({
     if (user) {
       return (
         <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs sm:inline-flex">
+          <div className="hidden items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs xl:inline-flex">
             {isAdmin && <ShieldCheck className="h-3.5 w-3.5 text-teal-400" />}
-            <span className="max-w-[140px] truncate font-medium text-slate-100">
+            <span className="max-w-[120px] truncate font-medium text-slate-100">
               {user.displayName || user.email}
             </span>
             <span
@@ -62,10 +73,45 @@ export default function Header({
     )
   }
 
+  const tabs = [
+    {
+      id: 'projects',
+      label: '연구 프로젝트',
+      count: projectsCount,
+      icon: FolderKanban,
+      activeIconColor: 'text-teal-700',
+      inactiveIconColor: 'text-teal-400',
+    },
+    {
+      id: 'research',
+      label: '연구 자료',
+      count: researchCount,
+      icon: FileText,
+      activeIconColor: 'text-teal-700',
+      inactiveIconColor: 'text-teal-400',
+    },
+    {
+      id: 'schedules',
+      label: '논문·학회 일정',
+      count: schedulesCount,
+      icon: CalendarDays,
+      activeIconColor: 'text-rose-600',
+      inactiveIconColor: 'text-rose-400',
+    },
+    {
+      id: 'ideas',
+      label: '아이디어·초고',
+      count: ideasCount,
+      icon: Lightbulb,
+      activeIconColor: 'text-amber-600',
+      inactiveIconColor: 'text-amber-400',
+    },
+  ]
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0F172A]/95 text-white backdrop-blur-md">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-teal-400 ring-1 ring-slate-700 shadow-sm">
@@ -81,68 +127,49 @@ export default function Header({
               </div>
             </div>
 
-            <div className="sm:hidden">{renderAuthButton()}</div>
+            <div className="lg:hidden">{renderAuthButton()}</div>
           </div>
 
           <div className="flex items-center justify-between gap-3">
             <nav
               aria-label="주요 메뉴"
-              className="flex w-full rounded-xl bg-slate-800/90 p-1 ring-1 ring-slate-700/80 sm:w-auto"
+              className="flex w-full flex-wrap gap-1 rounded-xl bg-slate-800/90 p-1 ring-1 ring-slate-700/80 lg:w-auto lg:flex-nowrap"
             >
-              <button
-                type="button"
-                onClick={() => onTabChange('research')}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all sm:flex-initial ${
-                  activeTab === 'research'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <FileText
-                  className={`h-4 w-4 ${
-                    activeTab === 'research' ? 'text-teal-700' : 'text-teal-400'
-                  }`}
-                />
-                <span>연구 자료</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs ${
-                    activeTab === 'research'
-                      ? 'bg-teal-50 text-teal-800'
-                      : 'bg-slate-700 text-slate-200'
-                  }`}
-                >
-                  {researchCount}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onTabChange('ideas')}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all sm:flex-initial ${
-                  activeTab === 'ideas'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Lightbulb
-                  className={`h-4 w-4 ${
-                    activeTab === 'ideas' ? 'text-amber-600' : 'text-amber-400'
-                  }`}
-                />
-                <span>콘텐츠 아이디어·초고</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs ${
-                    activeTab === 'ideas'
-                      ? 'bg-teal-50 text-teal-800'
-                      : 'bg-slate-700 text-slate-200'
-                  }`}
-                >
-                  {ideasCount}
-                </span>
-              </button>
+              {tabs.map((tab) => {
+                const Icon = tab.icon
+                const isActive = activeTab === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onTabChange(tab.id)}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap transition-all sm:text-sm lg:flex-initial ${
+                      isActive
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4 w-4 ${
+                        isActive ? tab.activeIconColor : tab.inactiveIconColor
+                      }`}
+                    />
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[11px] ${
+                        isActive
+                          ? 'bg-teal-50 text-teal-800'
+                          : 'bg-slate-700 text-slate-200'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                )
+              })}
             </nav>
 
-            <div className="hidden sm:block">{renderAuthButton()}</div>
+            <div className="hidden lg:block">{renderAuthButton()}</div>
           </div>
         </div>
       </div>
