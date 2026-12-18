@@ -225,7 +225,7 @@ ${JSON.stringify(contextPayload, null, 2)}
 }
 suggestedTasks는 최대 5개까지, 기존 pendingTasks와 중복되지 않는 실질적인 후속 업무로 작성하세요.`
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(cleanKey)}`
 
   const response = await fetch(endpoint, {
     method: 'POST',

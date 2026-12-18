@@ -348,6 +348,7 @@ export default function App() {
         {activeTab === 'ideas' && (
           <IdeasTab
             items={ideaItems}
+            researchItems={researchItems}
             isAdmin={isAdmin}
             loading={dataLoading}
             onAdd={ideaCrud.add}

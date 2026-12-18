@@ -278,7 +278,7 @@ export default function ProjectsTab({
                 type="password"
                 value={geminiApiKey}
                 onChange={(e) => handleSaveApiKey(e.target.value)}
-                placeholder="AIza... 로 시작하는 Gemini API 키 입력 (브라우저에만 안전하게 저장됨)"
+                placeholder="발급받은 Gemini API 키 입력 (브라우저에만 안전하게 저장됨)"
                 className="flex-1 rounded-lg border border-white/20 bg-slate-950/60 px-3 py-2 text-xs text-white placeholder:text-slate-400 outline-none focus:border-teal-400"
               />
               <a
