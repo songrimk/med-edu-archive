@@ -13,7 +13,14 @@ import {
 import { IDEA_CATEGORIES } from '../data/sampleData'
 import IdeaModal from './IdeaModal'
 
-export default function IdeasTab({ items, onAdd, onUpdate, onDelete }) {
+export default function IdeasTab({
+  items,
+  isAdmin,
+  loading,
+  onAdd,
+  onUpdate,
+  onDelete,
+}) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('전체')
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -37,20 +44,23 @@ export default function IdeasTab({ items, onAdd, onUpdate, onDelete }) {
   }, [items, searchQuery, selectedCategory])
 
   const handleOpenAdd = () => {
+    if (!isAdmin) return
     setEditingItem(null)
     setIsModalOpen(true)
   }
 
   const handleOpenEdit = (item) => {
+    if (!isAdmin) return
     setEditingItem(item)
     setIsModalOpen(true)
   }
 
-  const handleSave = (savedItem) => {
+  const handleSave = async (savedItem) => {
+    if (!isAdmin) return
     if (editingItem) {
-      onUpdate(savedItem)
+      await onUpdate(savedItem)
     } else {
-      onAdd(savedItem)
+      await onAdd(savedItem)
     }
   }
 
@@ -91,14 +101,16 @@ export default function IdeasTab({ items, onAdd, onUpdate, onDelete }) {
           />
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800"
-        >
-          <Plus className="h-4 w-4" />
-          새 아이디어·초고 작성
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800"
+          >
+            <Plus className="h-4 w-4" />
+            새 아이디어·초고 작성
+          </button>
+        )}
       </div>
 
       {/* 분류 필터 */}
@@ -120,14 +132,20 @@ export default function IdeasTab({ items, onAdd, onUpdate, onDelete }) {
       </div>
 
       {/* 아이디어/초고 목록 */}
-      {filteredItems.length === 0 ? (
+      {loading ? (
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center text-sm text-slate-500">
+          아이디어·초고를 불러오는 중입니다...
+        </div>
+      ) : filteredItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <Lightbulb className="mb-3 h-10 w-10 text-slate-300" />
           <p className="text-sm font-medium text-slate-700">
             등록된 아이디어·초고가 없습니다.
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            오른쪽 상단의 &ldquo;새 아이디어·초고 작성&rdquo; 버튼으로 첫 메모를 남겨보세요.
+            {isAdmin
+              ? '오른쪽 상단의 "새 아이디어·초고 작성" 버튼으로 첫 메모를 남겨보세요.'
+              : '공개된 콘텐츠 아이디어가 등록될 때까지 기다려 주세요.'}
           </p>
         </div>
       ) : (
@@ -167,26 +185,28 @@ export default function IdeasTab({ items, onAdd, onUpdate, onDelete }) {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEdit(item)}
-                    className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                    title="수정"
-                    aria-label="아이디어 수정"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item.id)}
-                    className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                    title="삭제"
-                    aria-label="아이디어 삭제"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                {isAdmin && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(item)}
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                      title="수정"
+                      aria-label="아이디어 수정"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item.id)}
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      title="삭제"
+                      aria-label="아이디어 삭제"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <h3 className="mt-3 text-base font-bold text-slate-900">
@@ -200,12 +220,14 @@ export default function IdeasTab({ items, onAdd, onUpdate, onDelete }) {
         </div>
       )}
 
-      <IdeaModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={handleSave}
-        editingItem={editingItem}
-      />
+      {isAdmin && (
+        <IdeaModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSave={handleSave}
+          editingItem={editingItem}
+        />
+      )}
     </section>
   )
 }

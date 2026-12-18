@@ -12,7 +12,14 @@ import {
 } from 'lucide-react'
 import ResearchModal from './ResearchModal'
 
-export default function ResearchTab({ items, onAdd, onUpdate, onDelete }) {
+export default function ResearchTab({
+  items,
+  isAdmin,
+  loading,
+  onAdd,
+  onUpdate,
+  onDelete,
+}) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedTag, setSelectedTag] = useState('전체')
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -42,20 +49,23 @@ export default function ResearchTab({ items, onAdd, onUpdate, onDelete }) {
   }, [items, searchQuery, selectedTag])
 
   const handleOpenAdd = () => {
+    if (!isAdmin) return
     setEditingItem(null)
     setIsModalOpen(true)
   }
 
   const handleOpenEdit = (item) => {
+    if (!isAdmin) return
     setEditingItem(item)
     setIsModalOpen(true)
   }
 
-  const handleSave = (savedItem) => {
+  const handleSave = async (savedItem) => {
+    if (!isAdmin) return
     if (editingItem) {
-      onUpdate(savedItem)
+      await onUpdate(savedItem)
     } else {
-      onAdd(savedItem)
+      await onAdd(savedItem)
     }
   }
 
@@ -74,14 +84,16 @@ export default function ResearchTab({ items, onAdd, onUpdate, onDelete }) {
           />
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800"
-        >
-          <Plus className="h-4 w-4" />
-          새 연구 자료 추가
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800"
+          >
+            <Plus className="h-4 w-4" />
+            새 연구 자료 추가
+          </button>
+        )}
       </div>
 
       {/* 태그 필터 */}
@@ -107,14 +119,20 @@ export default function ResearchTab({ items, onAdd, onUpdate, onDelete }) {
       </div>
 
       {/* 연구 자료 카드 목록 */}
-      {filteredItems.length === 0 ? (
+      {loading ? (
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center text-sm text-slate-500">
+          연구 자료를 불러오는 중입니다...
+        </div>
+      ) : filteredItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <BookMarked className="mb-3 h-10 w-10 text-slate-300" />
           <p className="text-sm font-medium text-slate-700">
-            조건에 맞는 연구 자료가 없습니다.
+            표시할 연구 자료가 없습니다.
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            검색어를 바꾸거나 새 연구 자료를 추가해 보세요.
+            {isAdmin
+              ? '상단의 샘플 데이터 넣기 버튼 또는 새 연구 자료 추가 버튼을 눌러보세요.'
+              : '검색 조건을 변경하거나 공개된 자료가 등록될 때까지 기다려 주세요.'}
           </p>
         </div>
       ) : (
@@ -146,26 +164,28 @@ export default function ResearchTab({ items, onAdd, onUpdate, onDelete }) {
                     )}
                   </span>
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(item)}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                      title="수정"
-                      aria-label="연구 자료 수정"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(item.id)}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                      title="삭제"
-                      aria-label="연구 자료 삭제"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
+                  {isAdmin && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(item)}
+                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        title="수정"
+                        aria-label="연구 자료 수정"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(item.id)}
+                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                        title="삭제"
+                        aria-label="연구 자료 삭제"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <h3 className="text-base font-bold leading-snug text-slate-900">
@@ -205,12 +225,14 @@ export default function ResearchTab({ items, onAdd, onUpdate, onDelete }) {
         </div>
       )}
 
-      <ResearchModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={handleSave}
-        editingItem={editingItem}
-      />
+      {isAdmin && (
+        <ResearchModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSave={handleSave}
+          editingItem={editingItem}
+        />
+      )}
     </section>
   )
 }
