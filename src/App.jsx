@@ -378,7 +378,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-        의학교육 연구 아카이브 · 통합 연구 관리 및 실시간 데이터베이스 연동됨
+        의학교육 연구 및 업무 관리시스템 · 통합 연구·업무 관리 및 실시간 데이터베이스 연동됨
       </footer>
     </div>
   )

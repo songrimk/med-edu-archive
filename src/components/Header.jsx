@@ -86,7 +86,7 @@ export default function Header({
     },
     {
       id: 'center',
-      label: '센터 실무',
+      label: '의학교육센터',
       count: centerWorksCount,
       icon: Building2,
       activeIconColor: 'text-indigo-700',
@@ -130,10 +130,10 @@ export default function Header({
               </div>
               <div>
                 <h1 className="text-lg font-bold tracking-tight text-white sm:text-xl">
-                  의학교육 연구 아카이브
+                  의학교육 연구 및 업무 관리시스템
                 </h1>
                 <p className="text-xs text-slate-300">
-                  Medical Education Research &amp; Content Studio
+                  Medical Education Research &amp; Work Management System
                 </p>
               </div>
             </div>
