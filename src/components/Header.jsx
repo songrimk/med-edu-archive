@@ -2,6 +2,7 @@ import {
   BookOpen,
   LayoutDashboard,
   Trash2,
+  Award,
   Building2,
   CalendarDays,
   FileText,
@@ -15,6 +16,7 @@ import {
 export default function Header({
   activeTab,
   trashCount,
+  achievementCount,
   onTabChange,
   projectsCount,
   centerWorksCount,
@@ -126,14 +128,24 @@ export default function Header({
     },
   ]
   if (isAdmin)
-    tabs.push({
-      id: 'trash',
-      label: '휴지통',
-      count: trashCount,
-      icon: Trash2,
-      activeIconColor: 'text-slate-700',
-      inactiveIconColor: 'text-slate-300',
-    })
+    tabs.push(
+      {
+        id: 'achievements',
+        label: '연간 실적',
+        count: achievementCount,
+        icon: Award,
+        activeIconColor: 'text-teal-700',
+        inactiveIconColor: 'text-teal-300',
+      },
+      {
+        id: 'trash',
+        label: '휴지통',
+        count: trashCount,
+        icon: Trash2,
+        activeIconColor: 'text-slate-700',
+        inactiveIconColor: 'text-slate-300',
+      },
+    )
 
   return (
     <header className="lg:sticky top-0 z-30 border-b border-slate-800 bg-[#0F172A]/95 text-white backdrop-blur-md">

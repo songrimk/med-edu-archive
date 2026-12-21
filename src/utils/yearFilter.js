@@ -12,6 +12,7 @@ function itemYears(tab, item) {
       return [registered, ...(item.meetings || []).map((meeting) => dateYear(meeting.date))]
     case 'center':
       return [dateYear(item.dueDate) || registered]
+    case 'achievements':
     case 'schedules':
       return [dateYear(item.date) || registered]
     case 'ideas':

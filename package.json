@@ -9,10 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@expo-google-fonts/nanum-gothic": "^0.4.0",
     "firebase": "^13.5.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "write-excel-file": "^4.1.21"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

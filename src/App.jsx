@@ -1,3 +1,4 @@
+import Achievements from './components/Achievements'
 import Dashboard from './components/Dashboard'
 import { joinProjects } from './utils/records'
 import { writeRecord } from './utils/writes'
@@ -35,6 +36,7 @@ const yearBasis = {
   trash: '모든 연도 · 비공개 복원',
   projects: '등록일 또는 미팅일 기준 · 프로젝트 전체 기록 표시',
   center: '마감일 기준 · 마감일이 없으면 등록일',
+  achievements: '실적일 기준 · 관리자 전용',
   research: '연구·발표 연도 기준 · 미지정 시 등록일',
   schedules: '일정 날짜 기준',
   ideas: '작성일 기준',
@@ -111,7 +113,9 @@ export default function App() {
   const active = (name) =>
     (records[name] || []).filter((item) => !item.trashed && (isAdmin || item.isPublic))
   const projects = joinProjects(active('projects'), isAdmin)
-  const researchItems = active('archives')
+  const archives = active('archives')
+  const researchItems = archives.filter((item) => item.docType !== 'achievement')
+  const achievements = isAdmin ? archives.filter((item) => item.docType === 'achievement') : []
   const schedules = active('schedules')
   const ideaItems = active('ideas')
   const trash = isAdmin
@@ -219,6 +223,7 @@ export default function App() {
       projects: researchProjects,
       center: centerWorks,
       research: researchItems,
+      achievements,
       schedules,
       ideas: ideaItems,
     },
@@ -247,6 +252,7 @@ export default function App() {
         trashCount={trash.length}
         projectsCount={visible.projects.length}
         centerWorksCount={visible.center.length}
+        achievementCount={visible.achievements.length}
         researchCount={visible.research.length}
         schedulesCount={visible.schedules.length}
         ideasCount={visible.ideas.length}
@@ -404,6 +410,21 @@ export default function App() {
           </button>
         )}
 
+        {activeTab === 'achievements' && isAdmin && (
+          <Achievements
+            items={focused(visible.achievements)}
+            all={achievements}
+            sources={projects}
+            year={selectedYear}
+            ready={!!records.archives && !cached.archives}
+            onSave={async (entry) => {
+              const ok = await (entry.id ? researchCrud.update(entry) : researchCrud.add(entry))
+              if (ok && selectedYear) setSelectedYear(entry.date.slice(0, 4))
+              return ok
+            }}
+            onRemove={researchCrud.remove}
+          />
+        )}
         {activeTab === 'projects' && (
           <ProjectsTab
             key={selectedYear}

@@ -1,6 +1,7 @@
 import { ongoing } from './records.js'
 
 export const labels = {
+  achievements: '연간 실적',
   projects: '연구 프로젝트',
   center: '센터 업무',
   research: '연구 자료',
@@ -59,6 +60,9 @@ export function searchRows(rows, query) {
       item.targetJournal,
       item.location,
       item.category,
+      item.organization,
+      item.role,
+      item.indexing,
       item.type,
       item.projectTitle,
       item.collaborators,
