@@ -12,7 +12,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { AlertCircle, DatabaseZap, Info, X } from 'lucide-react'
+import { AlertCircle, CalendarDays, DatabaseZap, Info, X } from 'lucide-react'
 import {
   ADMIN_EMAIL,
   auth,
@@ -20,6 +20,7 @@ import {
   getFirebaseErrorMessage,
   googleProvider,
 } from './firebase'
+import { filterByYear } from './utils/yearFilter'
 import Header from './components/Header'
 import ProjectsTab from './components/ProjectsTab'
 import CenterWorksTab from './components/CenterWorksTab'
@@ -34,6 +35,14 @@ import {
   INITIAL_SCHEDULES,
 } from './data/sampleData'
 
+const yearBasis = {
+  projects: '등록일 또는 미팅일 기준 · 프로젝트 전체 기록 표시',
+  center: '마감일 기준 · 마감일이 없으면 등록일',
+  research: '자료 등록일 기준',
+  schedules: '일정 날짜 기준',
+  ideas: '작성일 기준',
+}
+
 function sortByNewest(items) {
   return [...items].sort((a, b) => {
     const timeA = a.updatedAt?.toMillis?.() || a.createdAtMs || 0
@@ -43,6 +52,7 @@ function sortByNewest(items) {
 }
 
 export default function App() {
+  const [selectedYear, setSelectedYear] = useState('')
   const [activeTab, setActiveTab] = useState('projects')
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
@@ -238,6 +248,14 @@ export default function App() {
   const researchProjects = projects.filter((p) => p.docType !== 'center_work')
   const centerWorks = projects.filter((p) => p.docType === 'center_work')
 
+  const { visible, options } = filterByYear({
+    projects: researchProjects,
+    center: centerWorks,
+    research: researchItems,
+    schedules,
+    ideas: ideaItems,
+  }, selectedYear)
+
   const showSeedBanner =
     isAdmin &&
     !dataLoading &&
@@ -252,11 +270,11 @@ export default function App() {
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        projectsCount={researchProjects.length}
-        centerWorksCount={centerWorks.length}
-        researchCount={researchItems.length}
-        schedulesCount={schedules.length}
-        ideasCount={ideaItems.length}
+        projectsCount={visible.projects.length}
+        centerWorksCount={visible.center.length}
+        researchCount={visible.research.length}
+        schedulesCount={visible.schedules.length}
+        ideasCount={visible.ideas.length}
         user={user}
         isAdmin={isAdmin}
         authLoading={authLoading}
@@ -317,11 +335,42 @@ export default function App() {
           </div>
         )}
 
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            <CalendarDays aria-hidden="true" className="h-4 w-4 text-teal-700" />
+            조회 연도
+            <select
+              value={selectedYear}
+              onChange={(event) => setSelectedYear(event.target.value)}
+              aria-describedby="year-basis"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-xs focus:ring-2 focus:ring-teal-500"
+            >
+              <option value="">전체 연도</option>
+              {options.map((year) => (
+                <option key={year} value={year}>
+                  {year === 'unknown' ? '연도 미상' : `${year}년`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span id="year-basis" className="text-xs text-slate-500">{yearBasis[activeTab]}</span>
+          {selectedYear && (
+            <button
+              type="button"
+              onClick={() => setSelectedYear('')}
+              className="text-xs font-semibold text-teal-700 hover:underline"
+            >
+              전체 연도 보기
+            </button>
+          )}
+        </div>
+
         {activeTab === 'projects' && (
           <ProjectsTab
-            projects={researchProjects}
-            researchItems={researchItems}
-            schedules={schedules}
+            key={selectedYear}
+            projects={visible.projects}
+            researchItems={visible.research}
+            schedules={visible.schedules}
             isAdmin={isAdmin}
             loading={dataLoading}
             onAdd={projectCrud.add}
@@ -332,7 +381,7 @@ export default function App() {
 
         {activeTab === 'center' && (
           <CenterWorksTab
-            works={centerWorks}
+            works={visible.center}
             isAdmin={isAdmin}
             loading={dataLoading}
             onAdd={projectCrud.add}
@@ -343,7 +392,7 @@ export default function App() {
 
         {activeTab === 'research' && (
           <ResearchTab
-            items={researchItems}
+            items={visible.research}
             isAdmin={isAdmin}
             loading={dataLoading}
             onAdd={researchCrud.add}
@@ -354,7 +403,7 @@ export default function App() {
 
         {activeTab === 'schedules' && (
           <SchedulesTab
-            schedules={schedules}
+            schedules={visible.schedules}
             projects={projects}
             isAdmin={isAdmin}
             loading={dataLoading}
@@ -366,8 +415,8 @@ export default function App() {
 
         {activeTab === 'ideas' && (
           <IdeasTab
-            items={ideaItems}
-            researchItems={researchItems}
+            items={visible.ideas}
+            researchItems={visible.research}
             isAdmin={isAdmin}
             loading={dataLoading}
             onAdd={ideaCrud.add}
