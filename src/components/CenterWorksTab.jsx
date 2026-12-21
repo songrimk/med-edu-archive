@@ -1,3 +1,4 @@
+import { currentDay } from '../utils/records'
 import { useMemo, useState } from 'react'
 import {
   Building2,
@@ -73,9 +74,9 @@ export default function CenterWorksTab({
   const handleSave = async (saved) => {
     if (!isAdmin) return
     if (editingItem) {
-      await onUpdate(saved)
+      return onUpdate({ ...editingItem, ...saved })
     } else {
-      await onAdd(saved)
+      return onAdd(saved)
     }
   }
 
@@ -95,12 +96,13 @@ export default function CenterWorksTab({
       ...(work.tasks || []),
       { id: `cwt-${Date.now()}`, text, done: false },
     ]
-    await onUpdate({ ...work, tasks: updatedTasks })
+    if (!await onUpdate({ ...work, tasks: updatedTasks })) return
     setNewTaskInputs((prev) => ({ ...prev, [work.id]: '' }))
   }
 
   const handleDeleteTask = async (work, taskId) => {
     if (!isAdmin) return
+    if (!window.confirm('이 세부 기록은 휴지통에 보관되지 않습니다. 삭제할까요?')) return
     const updatedTasks = (work.tasks || []).filter((t) => t.id !== taskId)
     await onUpdate({ ...work, tasks: updatedTasks })
   }
@@ -111,7 +113,7 @@ export default function CenterWorksTab({
     const notes = (form.notes || '').trim()
     if (!notes) return
 
-    const today = new Date().toISOString().slice(0, 10)
+    const today = currentDay()
     const newMeeting = {
       id: `cwm-${Date.now()}`,
       date: form.date || today,
@@ -119,13 +121,14 @@ export default function CenterWorksTab({
       notes,
     }
     const updatedMeetings = [newMeeting, ...(work.meetings || [])]
-    await onUpdate({ ...work, meetings: updatedMeetings })
+    if (!await onUpdate({ ...work, meetings: updatedMeetings })) return
     setNewMeetingForms((prev) => ({ ...prev, [work.id]: {} }))
     setOpenMeetingFormId(null)
   }
 
   const handleDeleteMeeting = async (work, meetingId) => {
     if (!isAdmin) return
+    if (!window.confirm('이 세부 기록은 휴지통에 보관되지 않습니다. 삭제할까요?')) return
     const updatedMeetings = (work.meetings || []).filter(
       (m) => m.id !== meetingId,
     )
@@ -436,12 +439,13 @@ export default function CenterWorksTab({
 
                     {isAdmin && openMeetingFormId === work.id && (
                       <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                        <p className="text-xs font-semibold text-slate-600">{work.isPublic && work.shareMeetings ? '이 기록은 저장 즉시 누구나 열람할 수 있습니다.' : '저장 시 모든 미팅 기록은 관리자만 열람할 수 있습니다.'}</p>
                         <div className="grid grid-cols-2 gap-2">
                           <input
                             type="date"
                             value={
                               meetingForm.date ||
-                              new Date().toISOString().slice(0, 10)
+                              currentDay()
                             }
                             onChange={(e) =>
                               setNewMeetingForms((prev) => ({

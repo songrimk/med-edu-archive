@@ -69,9 +69,9 @@ export default function SchedulesTab({
   const handleSave = async (saved) => {
     if (!isAdmin) return
     if (editingItem) {
-      await onUpdate(saved)
+      return onUpdate({ ...editingItem, ...saved })
     } else {
-      await onAdd(saved)
+      return onAdd(saved)
     }
   }
 

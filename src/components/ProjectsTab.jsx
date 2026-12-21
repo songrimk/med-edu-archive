@@ -1,3 +1,5 @@
+import {getStoredGeminiKey,saveStoredGeminiKey} from '../utils/gemini'
+import { ongoing, currentDay } from '../utils/records'
 import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -46,7 +48,7 @@ export default function ProjectsTab({
   const [openMeetingFormId, setOpenMeetingFormId] = useState(null)
 
   const [geminiApiKey, setGeminiApiKey] = useState(
-    () => localStorage.getItem('med_edu_gemini_key') || '',
+    () => getStoredGeminiKey(),
   )
   const [showKeyInput, setShowKeyInput] = useState(false)
   const [aiLoading, setAiLoading] = useState(false)
@@ -60,7 +62,7 @@ export default function ProjectsTab({
 
   const handleSaveApiKey = (val) => {
     setGeminiApiKey(val)
-    localStorage.setItem('med_edu_gemini_key', val)
+    saveStoredGeminiKey(val)
   }
 
   const handleRunAiAnalysis = async () => {
@@ -70,6 +72,7 @@ export default function ProjectsTab({
       return
     }
     setAiError('')
+    if (!window.confirm('선택 범위의 프로젝트, 할 일, 공개 미팅 기록, 연구 자료와 일정을 Google Gemini에 전송합니다. 개인정보나 미공개 연구 내용이 포함되어 있지 않은지 확인하세요. 계속할까요?')) return
     setAiLoading(true)
     try {
       const result = await analyzePortfolioWithGemini(
@@ -106,9 +109,9 @@ export default function ProjectsTab({
   const handleSaveProject = async (saved) => {
     if (!isAdmin) return
     if (editingProject) {
-      await onUpdate(saved)
+      return onUpdate({ ...editingProject, ...saved })
     } else {
-      await onAdd(saved)
+      return onAdd(saved)
     }
   }
 
@@ -128,7 +131,7 @@ export default function ProjectsTab({
       ...(project.tasks || []),
       { id: `t-${Date.now()}`, text, done: false },
     ]
-    await onUpdate({ ...project, tasks: updatedTasks })
+    if (!await onUpdate({ ...project, tasks: updatedTasks })) return
     if (customText === undefined) {
       setNewTaskInputs((prev) => ({ ...prev, [project.id]: '' }))
     }
@@ -136,6 +139,7 @@ export default function ProjectsTab({
 
   const handleDeleteTask = async (project, taskId) => {
     if (!isAdmin) return
+    if (!window.confirm('이 세부 기록은 휴지통에 보관되지 않습니다. 삭제할까요?')) return
     const updatedTasks = (project.tasks || []).filter((t) => t.id !== taskId)
     await onUpdate({ ...project, tasks: updatedTasks })
   }
@@ -146,7 +150,7 @@ export default function ProjectsTab({
     const notes = (form.notes || '').trim()
     if (!notes) return
 
-    const today = new Date().toISOString().slice(0, 10)
+    const today = currentDay()
     const newMeeting = {
       id: `m-${Date.now()}`,
       date: form.date || today,
@@ -154,13 +158,14 @@ export default function ProjectsTab({
       notes,
     }
     const updatedMeetings = [newMeeting, ...(project.meetings || [])]
-    await onUpdate({ ...project, meetings: updatedMeetings })
+    if (!await onUpdate({ ...project, meetings: updatedMeetings })) return
     setNewMeetingForms((prev) => ({ ...prev, [project.id]: {} }))
     setOpenMeetingFormId(null)
   }
 
   const handleDeleteMeeting = async (project, meetingId) => {
     if (!isAdmin) return
+    if (!window.confirm('이 세부 기록은 휴지통에 보관되지 않습니다. 삭제할까요?')) return
     const updatedMeetings = (project.meetings || []).filter(
       (m) => m.id !== meetingId,
     )
@@ -187,7 +192,7 @@ export default function ProjectsTab({
             진행 중인 연구 주제
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {analysis.totalProjects}
+            {projects.filter(ongoing).length}
             <span className="ml-1 text-sm font-normal text-slate-500">건</span>
           </p>
         </div>
@@ -270,7 +275,7 @@ export default function ProjectsTab({
           </div>
         </div>
 
-        {/* Gemini API 키 입력 영역 (브라우저 로컬에만 저장) */}
+        {/* Gemini API 키 입력 영역 (메모리에만 유지) */}
         {showKeyInput && (
           <div className="mt-4 rounded-xl border border-white/15 bg-white/5 p-3.5">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -278,7 +283,7 @@ export default function ProjectsTab({
                 type="password"
                 value={geminiApiKey}
                 onChange={(e) => handleSaveApiKey(e.target.value)}
-                placeholder="발급받은 Gemini API 키 입력 (브라우저에만 안전하게 저장됨)"
+                placeholder="발급받은 Gemini API 키 입력 (새로고침 시 삭제)"
                 className="flex-1 rounded-lg border border-white/20 bg-slate-950/60 px-3 py-2 text-xs text-white placeholder:text-slate-400 outline-none focus:border-teal-400"
               />
               <a
@@ -691,12 +696,13 @@ export default function ProjectsTab({
 
                     {isAdmin && openMeetingFormId === project.id && (
                       <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                        <p className="text-xs font-semibold text-slate-600">{project.isPublic && project.shareMeetings ? '이 기록은 저장 즉시 누구나 열람할 수 있습니다.' : '저장 시 모든 미팅 기록은 관리자만 열람할 수 있습니다.'}</p>
                         <div className="grid grid-cols-2 gap-2">
                           <input
                             type="date"
                             value={
                               meetingForm.date ||
-                              new Date().toISOString().slice(0, 10)
+                              currentDay()
                             }
                             onChange={(e) =>
                               setNewMeetingForms((prev) => ({

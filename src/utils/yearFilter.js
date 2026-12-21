@@ -17,7 +17,7 @@ function itemYears(tab, item) {
     case 'ideas':
       return [dateYear(item.createdAt) || registered]
     case 'research':
-      return [registered]
+      return [dateYear(item.researchYear) || registered]
   }
 }
 

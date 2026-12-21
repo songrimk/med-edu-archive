@@ -1,3 +1,4 @@
+import RecordForm, { useRecordSave } from './RecordForm'
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 
@@ -6,9 +7,12 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
   const [summary, setSummary] = useState('')
   const [tagsInput, setTagsInput] = useState('')
   const [linkUrl, setLinkUrl] = useState('')
-  const [isPublic, setIsPublic] = useState(true)
+  const [isPublic, setIsPublic] = useState(false)
 
+  const {submit, saving, failed, close} = useRecordSave(onSave, onClose)
+  const [researchYear,setResearchYear] = useState('')
   useEffect(() => {
+    setResearchYear(editingItem?.researchYear || '')
     if (editingItem) {
       setTitle(editingItem.title || '')
       setSummary(editingItem.summary || '')
@@ -20,7 +24,7 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
       setSummary('')
       setTagsInput('')
       setLinkUrl('')
-      setIsPublic(true)
+      setIsPublic(false)
     }
   }, [editingItem, isOpen])
 
@@ -35,15 +39,16 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
       .map((tag) => tag.trim())
       .filter(Boolean)
 
-    onSave({
+    submit({
       id: editingItem ? editingItem.id : `res-${Date.now()}`,
       title: title.trim(),
       summary: summary.trim(),
       tags: tags.length > 0 ? tags : ['기타'],
       linkUrl: linkUrl.trim(),
       isPublic,
+      researchYear,
     })
-    onClose()
+
   }
 
   return (
@@ -53,14 +58,14 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
       aria-modal="true"
       aria-labelledby="research-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2 id="research-modal-title" className="text-lg font-bold text-slate-900">
             {editingItem ? '연구 자료 수정' : '새 연구 자료 추가'}
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close} disabled={saving}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
             aria-label="닫기"
           >
@@ -68,7 +73,7 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <RecordForm onSubmit={handleSubmit} saving={saving} failed={failed}>
           <div>
             <label htmlFor="res-title" className="mb-1.5 block text-sm font-medium text-slate-700">
               연구 제목 <span className="text-rose-500">*</span>
@@ -127,6 +132,9 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
             />
           </div>
 
+          <label className="block text-sm font-medium">연구·발표 연도
+            <input type="number" min="1000" max="9999" placeholder="비워두면 등록 연도 사용" className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2" value={researchYear} onChange={e=>setResearchYear(e.target.value)} />
+          </label>
           <div className="flex items-center gap-2.5 pt-1">
             <input
               id="res-public"
@@ -143,7 +151,7 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
             <button
               type="button"
-              onClick={onClose}
+              onClick={close} disabled={saving}
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               취소
@@ -155,7 +163,7 @@ export default function ResearchModal({ isOpen, onClose, onSave, editingItem }) 
               {editingItem ? '수정 저장' : '추가하기'}
             </button>
           </div>
-        </form>
+        </RecordForm>
       </div>
     </div>
   )

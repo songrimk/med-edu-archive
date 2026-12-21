@@ -1,16 +1,21 @@
 export const GEMINI_KEY_STORAGE = 'med_edu_gemini_key'
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite'
 
+let pageKey = ''
+// Discard the persistent key used by earlier versions.
+try {
+  window.localStorage.removeItem(GEMINI_KEY_STORAGE)
+} catch {
+  /* storage unavailable */
+}
 export function getStoredGeminiKey() {
-  return localStorage.getItem(GEMINI_KEY_STORAGE) || ''
+  return pageKey
 }
-
 export function saveStoredGeminiKey(apiKey) {
-  localStorage.setItem(GEMINI_KEY_STORAGE, apiKey.trim())
+  pageKey = apiKey.trim()
 }
-
 export function removeStoredGeminiKey() {
-  localStorage.removeItem(GEMINI_KEY_STORAGE)
+  pageKey = ''
 }
 
 export async function generateIdeaDraftWithGemini({
@@ -45,13 +50,13 @@ ${researchContext}${extraContext}
   "content": "본문 내용 (줄바꿈과 소제목을 활용해 읽기 쉽게 구성)"
 }`
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(cleanKey)}`
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`
 
   let response
   try {
     response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
@@ -61,17 +66,11 @@ ${researchContext}${extraContext}
       }),
     })
   } catch {
-    throw new Error(
-      'AI 서버와 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.',
-    )
+    throw new Error('AI 서버와 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.')
   }
 
   if (!response.ok) {
-    if (
-      response.status === 400 ||
-      response.status === 401 ||
-      response.status === 403
-    ) {
+    if (response.status === 400 || response.status === 401 || response.status === 403) {
       throw new Error(
         'API 키가 올바르지 않거나 사용 권한이 없습니다. Google AI Studio에서 키를 다시 확인해 주세요.',
       )
@@ -81,17 +80,13 @@ ${researchContext}${extraContext}
         '요청이 너무 많거나 무료 사용 한도를 잠시 초과했습니다. 1분 정도 뒤에 다시 시도해 주세요.',
       )
     }
-    throw new Error(
-      'AI 서버와 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.',
-    )
+    throw new Error('AI 서버와 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.')
   }
 
   const data = await response.json()
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text
   if (!rawText) {
-    throw new Error(
-      'AI 서버와 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.',
-    )
+    throw new Error('AI 서버와 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.')
   }
 
   try {

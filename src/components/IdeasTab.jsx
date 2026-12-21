@@ -1,3 +1,4 @@
+import { currentDay } from '../utils/records'
 import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -97,9 +98,9 @@ export default function IdeasTab({
   const handleSave = async (savedItem) => {
     if (!isAdmin) return
     if (editingItem) {
-      await onUpdate(savedItem)
+      return onUpdate({ ...editingItem, ...savedItem })
     } else {
-      await onAdd(savedItem)
+      return onAdd(savedItem)
     }
   }
 
@@ -120,6 +121,7 @@ export default function IdeasTab({
 
     setAiError('')
     setSavedNotice('')
+    if (!window.confirm('입력한 주제, 추가 요청과 선택한 자료의 제목·요약을 Google Gemini에 전송합니다. 개인정보와 기밀 내용을 제거했나요?')) return
     setAiLoading(true)
     try {
       const result = await generateIdeaDraftWithGemini({
@@ -155,15 +157,16 @@ export default function IdeasTab({
     setAiError('')
     try {
       const matchedType = GENERATION_TYPES.find((t) => t.label === generationType)
-      const today = new Date().toISOString().slice(0, 10)
-      await onAdd({
+      const today = currentDay()
+      const saved = await onAdd({
         title: aiResult.title,
         category: matchedType?.category || IDEA_CATEGORIES[0],
         content: aiResult.content,
         createdAt: today,
-        isPublic: true,
+        isPublic: false,
       })
-      setSavedNotice('Firestore에 저장되어 아래 목록에 즉시 반영되었습니다!')
+      if (!saved) {setAiError('저장하지 못했습니다. 다시 시도해 주세요.'); return}
+      setSavedNotice('비공개로 저장했습니다.')
     } catch {
       setAiError('저장 중 오류가 발생했습니다. 다시 시도해 주세요.')
     } finally {
@@ -520,7 +523,7 @@ export default function IdeasTab({
                       type="button"
                       onClick={() => onDelete(item.id)}
                       className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                      title="삭제"
+                      title="휴지통으로 이동"
                       aria-label="아이디어 삭제"
                     >
                       <Trash2 className="h-4 w-4" />

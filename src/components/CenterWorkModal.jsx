@@ -1,3 +1,4 @@
+import RecordForm, { useRecordSave } from './RecordForm'
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { CENTER_WORK_AREAS, CENTER_WORK_STATUSES } from '../data/sampleData'
@@ -12,7 +13,10 @@ export default function CenterWorkModal({ isOpen, onClose, onSave, editingItem }
   const [summary, setSummary] = useState('')
   const [isPublic, setIsPublic] = useState(false)
 
+  const {submit, saving, failed, close} = useRecordSave(onSave, onClose)
+  const [shareMeetings,setShareMeetings] = useState(false)
   useEffect(() => {
+    setShareMeetings(editingItem?.shareMeetings === true)
     if (editingItem) {
       setTitle(editingItem.title || '')
       setArea(editingItem.area || CENTER_WORK_AREAS[0])
@@ -40,7 +44,7 @@ export default function CenterWorkModal({ isOpen, onClose, onSave, editingItem }
     e.preventDefault()
     if (!title.trim()) return
 
-    onSave({
+    submit({
       id: editingItem ? editingItem.id : `cw-${Date.now()}`,
       docType: 'center_work',
       title: title.trim(),
@@ -54,10 +58,11 @@ export default function CenterWorkModal({ isOpen, onClose, onSave, editingItem }
       collaborators: collaborators.trim(),
       summary: summary.trim(),
       isPublic,
+      shareMeetings: isPublic && shareMeetings,
       tasks: editingItem?.tasks || [],
       meetings: editingItem?.meetings || [],
     })
-    onClose()
+
   }
 
   return (
@@ -67,14 +72,14 @@ export default function CenterWorkModal({ isOpen, onClose, onSave, editingItem }
       aria-modal="true"
       aria-labelledby="center-work-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2 id="center-work-modal-title" className="text-lg font-bold text-slate-900">
             {editingItem ? '의학교육센터 실무 수정' : '새 의학교육센터 실무 추가'}
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close} disabled={saving}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
             aria-label="닫기"
           >
@@ -82,7 +87,7 @@ export default function CenterWorkModal({ isOpen, onClose, onSave, editingItem }
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <RecordForm onSubmit={handleSubmit} saving={saving} failed={failed}>
           <div>
             <label htmlFor="cw-title" className="mb-1.5 block text-sm font-medium text-slate-700">
               실무 업무명 <span className="text-rose-500">*</span>
@@ -208,10 +213,15 @@ export default function CenterWorkModal({ isOpen, onClose, onSave, editingItem }
             </label>
           </div>
 
+          {isPublic && <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+            <p>로그인하지 않은 사람도 본문과 할 일을 볼 수 있습니다.</p>
+            <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={shareMeetings} onChange={e=>setShareMeetings(e.target.checked)} /> 기존 및 향후 미팅 기록도 모두 공개</label>
+            <p className="mt-1 text-xs">체크하지 않고 저장하면 미팅 기록은 비공개로 분리됩니다.</p>
+          </div>}
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
             <button
               type="button"
-              onClick={onClose}
+              onClick={close} disabled={saving}
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               취소
@@ -223,7 +233,7 @@ export default function CenterWorkModal({ isOpen, onClose, onSave, editingItem }
               {editingItem ? '수정 저장' : '추가하기'}
             </button>
           </div>
-        </form>
+        </RecordForm>
       </div>
     </div>
   )

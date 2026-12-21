@@ -63,9 +63,9 @@ export default function ResearchTab({
   const handleSave = async (savedItem) => {
     if (!isAdmin) return
     if (editingItem) {
-      await onUpdate(savedItem)
+      return onUpdate({ ...editingItem, ...savedItem })
     } else {
-      await onAdd(savedItem)
+      return onAdd(savedItem)
     }
   }
 
@@ -179,7 +179,7 @@ export default function ResearchTab({
                         type="button"
                         onClick={() => onDelete(item.id)}
                         className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                        title="삭제"
+                        title="휴지통으로 이동"
                         aria-label="연구 자료 삭제"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -189,7 +189,7 @@ export default function ResearchTab({
                 </div>
 
                 <h3 className="text-base font-bold leading-snug text-slate-900">
-                  {item.title}
+                  {item.researchYear && <span className="mr-2 text-sm text-teal-700">{item.researchYear}년</span>}{item.title}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                   {item.summary}

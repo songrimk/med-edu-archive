@@ -1,3 +1,5 @@
+import { currentDay } from '../utils/records'
+import RecordForm, { useRecordSave } from './RecordForm'
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { IDEA_CATEGORIES } from '../data/sampleData'
@@ -7,10 +9,11 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
   const [category, setCategory] = useState(IDEA_CATEGORIES[0])
   const [content, setContent] = useState('')
   const [createdAt, setCreatedAt] = useState('')
-  const [isPublic, setIsPublic] = useState(true)
+  const [isPublic, setIsPublic] = useState(false)
 
+  const {submit, saving, failed, close} = useRecordSave(onSave, onClose)
   useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = currentDay()
     if (editingItem) {
       setTitle(editingItem.title || '')
       setCategory(editingItem.category || IDEA_CATEGORIES[0])
@@ -22,7 +25,7 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
       setCategory(IDEA_CATEGORIES[0])
       setContent('')
       setCreatedAt(today)
-      setIsPublic(true)
+      setIsPublic(false)
     }
   }, [editingItem, isOpen])
 
@@ -32,7 +35,7 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
     e.preventDefault()
     if (!title.trim() || !content.trim()) return
 
-    onSave({
+    submit({
       id: editingItem ? editingItem.id : `idea-${Date.now()}`,
       title: title.trim(),
       category,
@@ -40,7 +43,7 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
       createdAt,
       isPublic,
     })
-    onClose()
+
   }
 
   return (
@@ -50,14 +53,14 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
       aria-modal="true"
       aria-labelledby="idea-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2 id="idea-modal-title" className="text-lg font-bold text-slate-900">
             {editingItem ? '아이디어·초고 수정' : '새 아이디어·초고 작성'}
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close} disabled={saving}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
             aria-label="닫기"
           >
@@ -65,7 +68,7 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <RecordForm onSubmit={handleSubmit} saving={saving} failed={failed}>
           <div>
             <label htmlFor="idea-title" className="mb-1.5 block text-sm font-medium text-slate-700">
               제목 <span className="text-rose-500">*</span>
@@ -145,7 +148,7 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
             <button
               type="button"
-              onClick={onClose}
+              onClick={close} disabled={saving}
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               취소
@@ -157,7 +160,7 @@ export default function IdeaModal({ isOpen, onClose, onSave, editingItem }) {
               {editingItem ? '수정 저장' : '작성 완료'}
             </button>
           </div>
-        </form>
+        </RecordForm>
       </div>
     </div>
   )

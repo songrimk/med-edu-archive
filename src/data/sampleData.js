@@ -82,6 +82,7 @@ export const RESEARCH_STAGES = [
   '논문 작성',
   '투고·심사',
   '게재 완료',
+  '보류',
 ]
 
 export const INITIAL_PROJECTS = [

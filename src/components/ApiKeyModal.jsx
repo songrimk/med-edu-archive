@@ -46,7 +46,7 @@ export default function ApiKeyModal({ isOpen, onClose, onKeyChange }) {
       aria-modal="true"
       aria-labelledby="api-key-modal-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-teal-700" />
@@ -117,7 +117,7 @@ export default function ApiKeyModal({ isOpen, onClose, onKeyChange }) {
           <div className="flex items-start gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 text-xs text-teal-900">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
             <p>
-              이 키는 내 컴퓨터의 브라우저에만 저장되며 GitHub나 서버에 올라가지 않습니다.
+              키는 현재 페이지 메모리에서만 사용하며 새로고침하면 삭제됩니다. AI 실행 시 Google로 전송됩니다.
             </p>
           </div>
 
@@ -147,7 +147,7 @@ export default function ApiKeyModal({ isOpen, onClose, onKeyChange }) {
                 type="submit"
                 className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
               >
-                브라우저에 저장
+                현재 페이지에서 사용
               </button>
             </div>
           </div>

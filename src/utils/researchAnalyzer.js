@@ -177,7 +177,7 @@ export async function analyzePortfolioWithGemini(
       targetJournal: p.targetJournal,
       pendingTasks: (p.tasks || []).filter((t) => !t.done).map((t) => t.text),
       completedTasksCount: (p.tasks || []).filter((t) => t.done).length,
-      meetings: (p.meetings || []).map((m) => ({
+      meetings: (p.isPublic && p.shareMeetings ? p.meetings || [] : []).map((m) => ({
         date: m.date,
         attendees: m.attendees,
         notes: m.notes,
@@ -225,11 +225,11 @@ ${JSON.stringify(contextPayload, null, 2)}
 }
 suggestedTasks는 최대 5개까지, 기존 pendingTasks와 중복되지 않는 실질적인 후속 업무로 작성하세요.`
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(cleanKey)}`
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`
 
   const response = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {

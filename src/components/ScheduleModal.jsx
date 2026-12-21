@@ -1,3 +1,5 @@
+import { currentDay } from '../utils/records'
+import RecordForm, { useRecordSave } from './RecordForm'
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { SCHEDULE_TYPES } from '../data/sampleData'
@@ -16,10 +18,11 @@ export default function ScheduleModal({
   const [projectTitle, setProjectTitle] = useState('')
   const [linkUrl, setLinkUrl] = useState('')
   const [notes, setNotes] = useState('')
-  const [isPublic, setIsPublic] = useState(true)
+  const [isPublic, setIsPublic] = useState(false)
 
+  const {submit, saving, failed, close} = useRecordSave(onSave, onClose)
   useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = currentDay()
     if (editingItem) {
       setTitle(editingItem.title || '')
       setType(editingItem.type || SCHEDULE_TYPES[0])
@@ -37,7 +40,7 @@ export default function ScheduleModal({
       setProjectTitle('')
       setLinkUrl('')
       setNotes('')
-      setIsPublic(true)
+      setIsPublic(false)
     }
   }, [editingItem, isOpen])
 
@@ -47,7 +50,7 @@ export default function ScheduleModal({
     e.preventDefault()
     if (!title.trim() || !date) return
 
-    onSave({
+    submit({
       id: editingItem ? editingItem.id : `sch-${Date.now()}`,
       title: title.trim(),
       type,
@@ -58,7 +61,7 @@ export default function ScheduleModal({
       notes: notes.trim(),
       isPublic,
     })
-    onClose()
+
   }
 
   return (
@@ -68,14 +71,14 @@ export default function ScheduleModal({
       aria-modal="true"
       aria-labelledby="schedule-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2 id="schedule-modal-title" className="text-lg font-bold text-slate-900">
             {editingItem ? '연구·학회 일정 수정' : '새 연구과제·논문·학회 일정 추가'}
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close} disabled={saving}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
             aria-label="닫기"
           >
@@ -83,7 +86,7 @@ export default function ScheduleModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <RecordForm onSubmit={handleSubmit} saving={saving} failed={failed}>
           <div>
             <label htmlFor="sch-title" className="mb-1.5 block text-sm font-medium text-slate-700">
               일정 제목 <span className="text-rose-500">*</span>
@@ -212,7 +215,7 @@ export default function ScheduleModal({
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
             <button
               type="button"
-              onClick={onClose}
+              onClick={close} disabled={saving}
               className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               취소
@@ -224,7 +227,7 @@ export default function ScheduleModal({
               {editingItem ? '수정 저장' : '일정 추가'}
             </button>
           </div>
-        </form>
+        </RecordForm>
       </div>
     </div>
   )
